@@ -66,23 +66,36 @@ static void print_statistics(void);
 
 static void initialize_memory(void)
 {
-    /* TODO: Initialize all page-table entries, TLB entries,
-     * frame_to_page, last_access, clocks, and counters.
-     */
+    for (int i = 0; i < NUM_PAGES; i++) {
+        page_table[i].frame_number = -1;
+        page_table[i].valid = 0;
+        last_access[i] = 0;
+    }
+    for (int i = 0; i < TLB_SIZE; i++) {
+        tlb[i].page_number = -1;
+        tlb[i].frame_number = -1;
+        tlb[i].valid = 0;
+        tlb[i].insertion_order = 0;
+    }
+    for (int i = 0; i < NUM_FRAMES; i++)
+        frame_to_page[i] = -1;
+    memset(physical_memory, 0, sizeof(physical_memory));
+    access_clock = 0;
+    tlb_insertion_clock = 0;
+    next_free_frame = 0;
+    total_addresses = 0;
+    page_faults = 0;
+    tlb_hits = 0;
 }
 
 static int get_page_number(int logical_address)
 {
-    /* TODO: Extract the upper eight bits. */
-    (void)logical_address;
-    return -1;
+    return (logical_address >> 8) & 0xFF;
 }
 
 static int get_offset(int logical_address)
 {
-    /* TODO: Extract the lower eight bits. */
-    (void)logical_address;
-    return -1;
+    return logical_address & 0xFF;
 }
 
 static int search_tlb(int page_number)
@@ -112,53 +125,50 @@ static void invalidate_tlb(int page_number)
 
 static int search_page_table(int page_number)
 {
-    /* TODO: Return resident frame, or -1 if page is absent. */
-    (void)page_number;
-    return -1;
+    return page_table[page_number].valid ? page_table[page_number].frame_number : -1;
 }
 
 static void load_page(int page_number, int frame_number)
 {
-    /* TODO: Seek to page_number * PAGE_SIZE in backing_store,
-     * then read exactly PAGE_SIZE bytes into physical_memory
-     * starting at frame_number * PAGE_SIZE. Check for errors.
-     */
-    (void)page_number;
-    (void)frame_number;
+    if (fseek(backing_store, (long)page_number * PAGE_SIZE, SEEK_SET) != 0) {
+        perror("Error seeking backing store");
+        exit(EXIT_FAILURE);
+    }
+    if (fread(&physical_memory[frame_number * PAGE_SIZE], 1, PAGE_SIZE, backing_store) != PAGE_SIZE) {
+        fprintf(stderr, "Error reading page %d from backing store\n", page_number);
+        exit(EXIT_FAILURE);
+    }
 }
 
 static void update_lru(int page_number)
 {
-    /* TODO: Increment access_clock and record this page's
-     * latest reference in last_access[page_number].
-     * Called once for EVERY logical address, including TLB hits.
-     */
-    (void)page_number;
+    last_access[page_number] = ++access_clock;
 }
 
 static int lru_page_replacement(void)
 {
-    /* TODO: Only called when all 64 frames are occupied.
-     * 1. Find resident page with smallest last_access value.
-     * 2. Invalidate its page-table entry and all TLB mappings.
-     * 3. Return its frame for reuse.
-     * Do not choose the oldest-loaded page (that would be FIFO).
-     */
-    return -1;
+    int victim = 0;
+    for (int f = 1; f < NUM_FRAMES; f++)
+        if (last_access[frame_to_page[f]] < last_access[frame_to_page[victim]])
+            victim = f;
+
+    int page = frame_to_page[victim];
+    page_table[page].valid = 0;
+    page_table[page].frame_number = -1;
+    invalidate_tlb(page);
+    frame_to_page[victim] = -1;
+    return victim;
 }
 
 static int handle_page_fault(int page_number)
 {
-    /* TODO:
-     * 1. Increment page_faults.
-     * 2. Use next_free_frame while free frames remain;
-     *    otherwise call lru_page_replacement().
-     * 3. Load the page from backing_store.
-     * 4. Update page_table and frame_to_page.
-     * 5. Return selected frame number.
-     */
-    (void)page_number;
-    return -1;
+    page_faults++;
+    int frame = next_free_frame < NUM_FRAMES ? next_free_frame++ : lru_page_replacement();
+    load_page(page_number, frame);
+    page_table[page_number].frame_number = frame;
+    page_table[page_number].valid = 1;
+    frame_to_page[frame] = page_number;
+    return frame;
 }
 
 static int translate_address(int logical_address)
