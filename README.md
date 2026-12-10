@@ -1,5 +1,17 @@
 # CS3600-001-F26-Project-3-Virtual-Memory-Manager
 
+## AI Disclaimer
+
+AI was used to help complete this project. Usages:
+
+<br>
+
+For the TLB-management functions in vm.c, Microsoft Copilot was used to explain the requirements and provide initial implementations of search_tlb, update_tlb, and invalidate_tlb. AI assistance was needed because I wanted clarification on how TLB lookup, duplicate prevention, invalid-slot reuse, FIFO replacement, and page-eviction invalidation should work together without changing FIFO order during a TLB hit.
+
+Microsoft Copilot provided an initial search_tlb implementation that searches all valid TLB entries and returns the matching frame number without modifying insertion order. It also provided an initial update_tlb implementation that prevents duplicate valid mappings, updates an existing page-to-frame mapping without changing its original FIFO position, reuses invalid entries, and replaces the valid entry with the oldest insertion_order when the TLB is full. For invalidate_tlb, Microsoft Copilot provided an initial implementation that checks every TLB entry and invalidates all valid mappings for an evicted page.
+
+I reviewed each implementation, inserted one function at a time, compiled the program with GCC using the -Wall, -Wextra, and -std=c11 options, and committed each completed function separately. Microsoft Copilot also assisted in creating a temporary local C test harness. The test harness verified TLB hits and misses, duplicate prevention, preservation of FIFO order when an existing mapping is accessed or updated, invalid-slot reuse, FIFO replacement when all 16 entries are valid, preservation of newer mappings, and invalidation of every matching entry. All focused TLB tests passed. The temporary test source file and executable were deleted after testing and were not committed to the repository.
+
 ## 1. Project Overview
 
 In this project, you will design and implement a **Virtual Memory Manager** in C that simulates how an operating system translates logical addresses into physical addresses.
