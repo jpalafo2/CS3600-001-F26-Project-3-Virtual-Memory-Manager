@@ -12,6 +12,8 @@ Microsoft Copilot provided an initial search_tlb implementation that searches al
 
 I reviewed each implementation, inserted one function at a time, compiled the program with GCC using the -Wall, -Wextra, and -std=c11 options, and committed each completed function separately. Microsoft Copilot also assisted in creating a temporary local C test harness. The test harness verified TLB hits and misses, duplicate prevention, preservation of FIFO order when an existing mapping is accessed or updated, invalid-slot reuse, FIFO replacement when all 16 entries are valid, preservation of newer mappings, and invalidation of every matching entry. All focused TLB tests passed. The temporary test source file and executable were deleted after testing and were not committed to the repository.
 
+The AI chatbot, ChatGPT by OpenAI, was also used in implementing the translate_address() function. It was used to help combine the previously written code from team members, understanding how to connect the previous functions, and as a way to better understand how to implement checking the TLB, checking the page table, and calculating the physical address.
+
 ## 1. Project Overview
 
 In this project, you will design and implement a **Virtual Memory Manager** in C that simulates how an operating system translates logical addresses into physical addresses.
