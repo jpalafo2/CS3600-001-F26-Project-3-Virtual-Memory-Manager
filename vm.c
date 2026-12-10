@@ -154,8 +154,12 @@ static void update_tlb(int page_number, int frame_number)
 
 static void invalidate_tlb(int page_number)
 {
-    /* TODO: Invalidate ALL entries mapping the evicted page. */
-    (void)page_number;
+    for (int i = 0; i < TLB_SIZE; i++) {
+        if (tlb[i].valid &&
+            tlb[i].page_number == page_number) {
+            tlb[i].valid = 0;
+        }
+    }
 }
 
 static int search_page_table(int page_number)
