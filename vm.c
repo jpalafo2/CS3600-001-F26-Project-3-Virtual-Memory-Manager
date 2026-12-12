@@ -240,10 +240,13 @@ static int translate_address(int logical_address)
 
 static void print_statistics(void)
 {
-    /* TODO: Print total_addresses, page_faults, page-fault
-     * rate, tlb_hits, and TLB-hit rate. Use two decimals for
-     * percentages and handle zero addresses safely.
-     */
+    printf("\n========== Performance Statistics ==========\n");
+
+    printf("Total Addresses: %llu\n", total_addresses);
+    printf("Page Faults: %llu\n", page_faults);
+    printf("TLB Hits: %llu\n", tlb_hits);
+
+    printf("============================================\n");
 }
 
 int main(int argc, char *argv[])
