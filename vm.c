@@ -240,11 +240,21 @@ static int translate_address(int logical_address)
 
 static void print_statistics(void)
 {
+    double page_fault_rate = 0.0;
+    double tlb_hit_rate = 0.0;
+
+    if (total_addresses > 0) {
+        page_fault_rate = ((double)page_faults / total_addresses) * 100;
+        tlb_hit_rate = ((double)tlb_hits / total_addresses) * 100;
+    }
+
     printf("\n========== Performance Statistics ==========\n");
 
     printf("Total Addresses: %llu\n", total_addresses);
     printf("Page Faults: %llu\n", page_faults);
+    printf("Page Fault Rate: %.2f%%\n", page_fault_rate);
     printf("TLB Hits: %llu\n", tlb_hits);
+    printf("TLB Hit Rate: %.2f%%\n", tlb_hit_rate);
 
     printf("============================================\n");
 }
