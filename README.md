@@ -14,6 +14,8 @@ I reviewed each implementation, inserted one function at a time, compiled the pr
 
 The AI chatbot, ChatGPT by OpenAI, was also used in implementing the translate_address() function. It was used to help combine the previously written code from team members, understanding how to connect the previous functions, and as a way to better understand how to implement checking the TLB, checking the page table, and calculating the physical address.
 
+For the performance statistics section in `vm.c`, I used ChatGPT mainly to clarify a few things while working on the function, specifically calculating percentages in C, formatting the output, and preventing division by zero. I implemented the function, compiled the program using GCC, and ran my own tests to make sure everything worked correctly. I tested both the 1,000 and 10,000 address files and compared all 11,000 values against the provided reference files with zero mismatches. I also tested an empty input file to confirm the program handled zero addresses properly.
+
 ## 1. Project Overview
 
 In this project, you will design and implement a **Virtual Memory Manager** in C that simulates how an operating system translates logical addresses into physical addresses.
